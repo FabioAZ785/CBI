@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBI — Cargo Business Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #FAFAFA;
+      --border: #E5E5EA;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-tertiary: #AEAEB2;
+      --accent-red: #FF3B30;
+      --accent-green: #34C759;
+      --accent-blue: #0071E3;
+      --accent-orange: #FF9500;
+      --lambda: #94A3C4;
+      --sigma: #4A5E8A;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.10), 0 8px 20px rgba(0,0,0,0.06);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      padding: 0 48px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+      display: flex; align-items: center; gap: 1px;
+    }
+    .logo .i-red { color: var(--accent-red); }
+
+    .powered-by {
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .powered-by span { color: var(--text-secondary); font-weight: 400; }
+    .greek-lambda { color: var(--lambda); font-family: 'Cormorant Garamond', serif; font-size: 14px; }
+    .greek-sigma { color: var(--sigma); font-family: 'Cormorant Garamond', serif; font-size: 14px; }
+    .powered-rest { color: var(--text-secondary); font-weight: 400; }
+
+    .header-status {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      background: var(--bg);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── MAIN ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+
+    .page-title {
+      margin-bottom: 8px;
+    }
+    .page-title h1 {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .page-title p {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 14px;
+      margin-top: 36px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+    }
+
+    /* ── GRID ── */
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+      margin-bottom: 18px;
+    }
+
+    /* ── FORM ELEMENTS ── */
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+      background: var(--surface);
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23AEAEB2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+    .field .unit {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    /* ── TRIGGER CARD ── */
+    .trigger-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 180px;
+      gap: 16px;
+      align-items: end;
+    }
+
+    /* ── RUN BUTTON ── */
+    .run-btn {
+      width: 100%;
+      height: 52px;
+      background: var(--text-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 20px;
+    }
+    .run-btn:hover { background: #2D2D2F; box-shadow: var(--shadow-md); }
+    .run-btn:active { transform: scale(0.99); }
+    .run-btn .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      display: none;
+      animation: spin 0.6s linear infinite;
+    }
+    .run-btn.loading .spinner { display: block; }
+    .run-btn.loading .btn-text { opacity: 0.5; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESULTS SECTION ── */
+    #results { display: none; margin-top: 48px; animation: fadeUp 0.4s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SUMMARY BAR ── */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .summary-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .summary-stat .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+    .summary-stat .stat-value {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+    .summary-stat .stat-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .stat-value.positive { color: var(--accent-green); }
+    .stat-value.negative { color: var(--accent-red); }
+    .stat-value.neutral { color: var(--accent-orange); }
+
+    /* ── SCENARIO CARDS ── */
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    .scenario-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .scenario-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .scenario-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .scenario-card.pessimistic::before { background: var(--accent-red); }
+    .scenario-card.base::before { background: var(--accent-blue); }
+    .scenario-card.optimistic::before { background: var(--accent-green); }
+
+    .scenario-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .pessimistic .scenario-tag { background: #FFF2F1; color: var(--accent-red); }
+    .base .scenario-tag { background: #EBF5FF; color: var(--accent-blue); }
+    .optimistic .scenario-tag { background: #F0FBF2; color: var(--accent-green); }
+
+    .scenario-tag .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .pessimistic .dot { background: var(--accent-red); }
+    .base .dot { background: var(--accent-blue); }
+    .optimistic .dot { background: var(--accent-green); }
+
+    .scenario-label {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .scenario-percentile {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 20px;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .metric-row:last-of-type { border-bottom: none; }
+    .metric-name {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+    .metric-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .metric-value.up { color: var(--accent-green); }
+    .metric-value.down { color: var(--accent-red); }
+    .metric-value.flat { color: var(--accent-orange); }
+
+    /* ── PROBABILITY BAR ── */
+    .prob-bar-wrap {
+      margin-top: 16px;
+    }
+    .prob-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+    .prob-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .pessimistic .prob-bar-fill { background: var(--accent-red); }
+    .base .prob-bar-fill { background: var(--accent-blue); }
+    .optimistic .prob-bar-fill { background: var(--accent-green); }
+
+    /* ── RECOMMENDATION ── */
+    .recommendation-card {
+      background: var(--text-primary);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      color: #fff;
+      margin-top: 16px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      box-shadow: var(--shadow-lg);
+    }
+    .rec-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+    .rec-content {}
+    .rec-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 8px;
+    }
+    .rec-text {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+      line-height: 1.5;
+      color: #fff;
+    }
+    .rec-action {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.6);
+    }
+    .rec-action strong { color: #fff; }
+
+    /* ── DISTRIBUTION MINI ── */
+    .dist-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .dist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .dist-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    .outcome-bars { display: flex; flex-direction: column; gap: 8px; }
+    .outcome-item { display: flex; align-items: center; gap: 10px; }
+    .outcome-label { font-size: 12px; color: var(--text-secondary); width: 90px; flex-shrink: 0; }
+    .outcome-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .outcome-fill { height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.16,1,0.3,1); }
+    .outcome-pct { font-size: 12px; font-weight: 600; color: var(--text-primary); width: 36px; text-align: right; }
+
+    /* ── CONFIDENCE METER ── */
+    .confidence-ring-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%;
+      padding: 10px;
+    }
+    .confidence-label-top {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 12px;
+    }
+    .ring-svg { width: 100px; height: 100px; }
+    .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+    .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1); }
+    .ring-text-val { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; fill: var(--text-primary); }
+    .ring-text-sub { font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 500; fill: var(--text-tertiary); }
+    .conf-desc { font-size: 12px; color: var(--text-secondary); text-align: center; margin-top: 10px; }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--border); margin: 36px 0; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 800px) {
+      .grid-3, .scenarios-grid, .summary-bar { grid-template-columns: 1fr; }
+      .grid-2, .trigger-row, .dist-row { grid-template-columns: 1fr; }
+      header { padding: 0 20px; }
+      main { padding: 28px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CB<span class="i-red">I</span></div>
+  <div class="powered-by">
+    powered by&nbsp;<span><span class="greek-lambda">λ</span><span class="greek-sigma">Σ</span><span class="powered-rest">igma</span></span>
+  </div>
+  <div class="header-status" id="headerStatus">Pronto all'analisi</div>
+</header>
+
+<main>
+
+  <div class="page-title">
+    <h1>Cargo Business Intelligence</h1>
+    <p>Analisi probabilistica degli impatti su rotte e pricing cargo — simulazione Monte Carlo 10.000 scenari</p>
+  </div>
+
+  <!-- ROTTA -->
+  <div class="section-label">01 — Configurazione Rotta</div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Origine / Destinazione</h3>
+      <div class="field">
+        <label>Aeroporto di Partenza (IATA)</label>
+        <input type="text" id="origin" placeholder="es. MXP" maxlength="3" style="text-transform:uppercase">
+      </div>
+      <div class="field">
+        <label>Aeroporto di Arrivo (IATA)</label>
+        <input type="text" id="dest" placeholder="es. JFK" maxlength="3" style="text-transform:uppercase">
+      </div>
+      <div class="field">
+        <label>Distanza (km)</label>
+        <input type="number" id="distance" placeholder="es. 7540" min="100">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Flotta & Capacità</h3>
+      <div class="field">
+        <label>Tipo Aeromobile</label>
+        <select id="aircraftType">
+          <option value="">— Seleziona —</option>
+          <option value="B747F">Boeing 747-8F</option>
+          <option value="B777F">Boeing 777F</option>
+          <option value="B767F">Boeing 767-300F</option>
+          <option value="A330F">Airbus A330-200F</option>
+          <option value="A300F">Airbus A300F</option>
+          <option value="B737F">Boeing 737-800F</option>
+          <option value="COMBO">Pax + Belly Combo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Capacità max (tonnellate)</label>
+        <input type="number" id="maxCapacity" placeholder="es. 102" min="1">
+        <div class="unit">tons — verrà auto-compilato al cambio aeromobile</div>
+      </div>
+      <div class="field">
+        <label>Load Factor attuale (%)</label>
+        <input type="number" id="loadFactor" placeholder="es. 78" min="1" max="100">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Frequenza & Pricing</h3>
+      <div class="field">
+        <label>Frequenza settimanale (voli)</label>
+        <input type="number" id="frequency" placeholder="es. 5" min="1" max="21">
+      </div>
+      <div class="field">
+        <label>Rata corrente (€/kg)</label>
+        <input type="number" id="currentRate" placeholder="es. 2.45" step="0.01" min="0.01">
+      </div>
+      <div class="field">
+        <label>Costo operativo (€/kg)</label>
+        <input type="number" id="opCost" placeholder="es. 1.80" step="0.01" min="0.01">
+      </div>
+    </div>
+  </div>
+
+  <!-- TRIGGER -->
+  <div class="section-label">02 — Evento Trigger</div>
+  <div class="card">
+    <div class="trigger-row">
+      <div class="field" style="margin-bottom:0">
+        <label>Tipo di Evento</label>
+        <select id="triggerType">
+          <option value="">— Seleziona evento trigger —</option>
+          <optgroup label="Operativi">
+            <option value="sciopero_handlers">Sciopero handlers aeroportuali</option>
+            <option value="sciopero_piloti">Sciopero piloti / crew</option>
+            <option value="chiusura_spazio_aereo">Chiusura spazio aereo</option>
+            <option value="restrizioni_slot">Restrizioni slot aeroporto</option>
+          </optgroup>
+          <optgroup label="Geopolitici">
+            <option value="conflitto_armato">Conflitto armato / guerra</option>
+            <option value="embargo_commerciale">Embargo commerciale</option>
+            <option value="dazi_doganali">Aumento dazi doganali</option>
+            <option value="sanzioni_internazionali">Sanzioni internazionali</option>
+            <option value="evento_politico">Instabilità politica</option>
+          </optgroup>
+          <optgroup label="Meteo / Naturali">
+            <option value="meteo_avverso">Meteo avverso (neve/nebbia/vento)</option>
+            <option value="uragano_ciclone">Uragano / Ciclone</option>
+            <option value="disastro_naturale">Terremoto / Alluvione</option>
+          </optgroup>
+          <optgroup label="Mercato">
+            <option value="spike_fuel">Spike prezzo carburante</option>
+            <option value="crisi_valutaria">Crisi valutaria / FX</option>
+            <option value="surge_domanda">Surge domanda stagionale</option>
+            <option value="disruzione_supply">Disruzione supply chain globale</option>
+            <option value="pandemia">Pandemia / Outbreak sanitario</option>
+            <option value="e_commerce_peak">E-commerce peak (Black Friday/Xmas)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Intensità evento stimata</label>
+        <select id="triggerIntensity">
+          <option value="low">Bassa — impatto limitato e temporaneo</option>
+          <option value="medium" selected>Media — impatto moderato 2-4 settimane</option>
+          <option value="high">Alta — impatto severo oltre 1 mese</option>
+          <option value="extreme">Estrema — scenario di crisi prolungata</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Orizzonte analisi</label>
+        <select id="horizon">
+          <option value="1">1 settimana</option>
+          <option value="4" selected>1 mese</option>
+          <option value="13">1 trimestre</option>
+          <option value="26">6 mesi</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button class="run-btn" onclick="runMonteCarlo()">
+    <span class="spinner"></span>
+    <span class="btn-text">Avvia Simulazione Monte Carlo — 10.000 scenari</span>
+  </button>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="divider"></div>
+    <div class="section-label">03 — Risultati Simulazione</div>
+
+    <!-- Summary stats -->
+    <div class="summary-bar">
+      <div class="summary-stat">
+        <div class="stat-label">Simulazioni</div>
+        <div class="stat-value">10.000</div>
+        <div class="stat-sub">Monte Carlo completate</div>
+      </div>
+      <div class="summary-stat">
+        <div class="stat-label">Prob. Impatto Positivo</div>
+        <div class="stat-value positive" id="probPositive">—</div>
+        <div class="stat-sub">delle simulazioni > rata base</div>
+      </div>
+      <div class="summary-stat">
+        <div class="stat-label">Prob. Impatto Negativo</div>
+        <div class="stat-value negative" id="probNegative">—</div>
+        <div class="stat-sub">delle simulazioni < rata base</div>
+      </div>
+      <div class="summary-stat">
+        <div class="stat-label">Rata Attesa (mediana)</div>
+        <div class="stat-value" id="rateMedian">—</div>
+        <div class="stat-sub" id="rateMedianDelta">vs rata corrente</div>
+      </div>
+    </div>
+
+    <!-- 3 Scenari -->
+    <div class="scenarios-grid">
+      <!-- Pessimistico -->
+      <div class="scenario-card pessimistic">
+        <div class="scenario-tag"><span class="dot"></span>Pessimistico</div>
+        <div class="scenario-label" id="sc1-label">Scenario Ribassista</div>
+        <div class="scenario-percentile">Percentile 10 — P10</div>
+        <div class="metric-row"><span class="metric-name">Rata €/kg</span><span class="metric-value down" id="sc1-rate">—</span></div>
+        <div class="metric-row"><span class="metric-name">Variazione</span><span class="metric-value down" id="sc1-delta">—</span></div>
+        <div class="metric-row"><span class="metric-name">Load Factor</span><span class="metric-value" id="sc1-lf">—</span></div>
+        <div class="metric-row"><span class="metric-name">Rev. sett. stimato</span><span class="metric-value" id="sc1-rev">—</span></div>
+        <div class="metric-row"><span class="metric-name">Margine operativo</span><span class="metric-value" id="sc1-margin">—</span></div>
+        <div class="prob-bar-wrap">
+          <div class="prob-bar-label"><span>Probabilità scenario</span><span id="sc1-prob">—</span></div>
+          <div class="prob-bar"><div class="prob-bar-fill" id="sc1-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Base -->
+      <div class="scenario-card base">
+        <div class="scenario-tag"><span class="dot"></span>Base</div>
+        <div class="scenario-label" id="sc2-label">Scenario Mediano</div>
+        <div class="scenario-percentile">Percentile 50 — P50</div>
+        <div class="metric-row"><span class="metric-name">Rata €/kg</span><span class="metric-value flat" id="sc2-rate">—</span></div>
+        <div class="metric-row"><span class="metric-name">Variazione</span><span class="metric-value flat" id="sc2-delta">—</span></div>
+        <div class="metric-row"><span class="metric-name">Load Factor</span><span class="metric-value" id="sc2-lf">—</span></div>
+        <div class="metric-row"><span class="metric-name">Rev. sett. stimato</span><span class="metric-value" id="sc2-rev">—</span></div>
+        <div class="metric-row"><span class="metric-name">Margine operativo</span><span class="metric-value" id="sc2-margin">—</span></div>
+        <div class="prob-bar-wrap">
+          <div class="prob-bar-label"><span>Probabilità scenario</span><span id="sc2-prob">—</span></div>
+          <div class="prob-bar"><div class="prob-bar-fill" id="sc2-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Ottimistico -->
+      <div class="scenario-card optimistic">
+        <div class="scenario-tag"><span class="dot"></span>Ottimistico</div>
+        <div class="scenario-label" id="sc3-label">Scenario Rialzista</div>
+        <div class="scenario-percentile">Percentile 90 — P90</div>
+        <div class="metric-row"><span class="metric-name">Rata €/kg</span><span class="metric-value up" id="sc3-rate">—</span></div>
+        <div class="metric-row"><span class="metric-name">Variazione</span><span class="metric-value up" id="sc3-delta">—</span></div>
+        <div class="metric-row"><span class="metric-name">Load Factor</span><span class="metric-value" id="sc3-lf">—</span></div>
+        <div class="metric-row"><span class="metric-name">Rev. sett. stimato</span><span class="metric-value" id="sc3-rev">—</span></div>
+        <div class="metric-row"><span class="metric-name">Margine operativo</span><span class="metric-value" id="sc3-margin">—</span></div>
+        <div class="prob-bar-wrap">
+          <div class="prob-bar-label"><span>Probabilità scenario</span><span id="sc3-prob">—</span></div>
+          <div class="prob-bar"><div class="prob-bar-fill" id="sc3-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distribution + Confidence -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-title">Distribuzione esiti — 10.000 simulazioni</div>
+        <div class="outcome-bars" id="distBars"></div>
+      </div>
+      <div class="dist-card" style="display:flex; align-items:center; justify-content:center;">
+        <div class="confidence-ring-wrap">
+          <div class="confidence-label-top">Indice di Confidenza</div>
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="40"/>
+            <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="40"
+              stroke-dasharray="251.2" stroke-dashoffset="251.2"
+              transform="rotate(-90 50 50)" stroke="#0071E3"/>
+            <text class="ring-text-val" id="ringVal" x="50" y="53" text-anchor="middle">—</text>
+            <text class="ring-text-sub" x="50" y="63" text-anchor="middle">CONFIDENCE</text>
+          </svg>
+          <div class="conf-desc" id="confDesc">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Raccomandazione -->
+    <div class="section-label" style="margin-top:32px">04 — Raccomandazione Operativa</div>
+    <div class="recommendation-card">
+      <div class="rec-icon" id="recIcon">📊</div>
+      <div class="rec-content">
+        <div class="rec-title">Azione suggerita — CBI Engine</div>
+        <div class="rec-text" id="recText">L'analisi è in corso...</div>
+        <div class="rec-action" id="recAction"></div>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+
+</main>
+
+<footer>
+  CB<span style="color:var(--accent-red)">I</span> — Cargo Business Intelligence &nbsp;·&nbsp;
+  powered by <span style="color:var(--lambda); font-family:'Cormorant Garamond',serif;">λ</span><span style="color:var(--sigma); font-family:'Cormorant Garamond',serif;">Σ</span><span style="color:var(--text-secondary)">igma</span>
+  &nbsp;·&nbsp; Simulazione a scopo dimostrativo
+</footer>
+
+<script>
+  // ── AUTO-FILL CAPACITY BY AIRCRAFT ──
+  const capacityMap = {
+    'B747F': 102, 'B777F': 103, 'B767F': 52,
+    'A330F': 70, 'A300F': 57, 'B737F': 20, 'COMBO': 35
+  };
+  document.getElementById('aircraftType').addEventListener('change', function() {
+    const cap = capacityMap[this.value];
+    if (cap) document.getElementById('maxCapacity').value = cap;
+  });
+
+  // ── TRIGGER CONFIG: mean rate impact, std, capacity impact, sign of impact ──
+  const triggerConfig = {
+    sciopero_handlers:     { mean:-0.10, std:0.06, capImpact:-0.25, positive: false },
+    sciopero_piloti:       { mean:-0.14, std:0.07, capImpact:-0.35, positive: false },
+    chiusura_spazio_aereo: { mean:-0.28, std:0.12, capImpact:-0.55, positive: false },
+    restrizioni_slot:      { mean:-0.06, std:0.04, capImpact:-0.12, positive: false },
+    conflitto_armato:      { mean:-0.22, std:0.14, capImpact:-0.40, positive: false },
+    embargo_commerciale:   { mean:-0.28, std:0.10, capImpact:-0.50, positive: false },
+    dazi_doganali:         { mean:-0.12, std:0.08, capImpact:-0.15, positive: false },
+    sanzioni_internazionali:{ mean:-0.20, std:0.10, capImpact:-0.30, positive: false },
+    evento_politico:       { mean:-0.05, std:0.18, capImpact:-0.08, positive: null  },
+    meteo_avverso:         { mean:-0.04, std:0.10, capImpact:-0.18, positive: null  },
+    uragano_ciclone:       { mean: 0.08, std:0.18, capImpact:-0.30, positive: null  },
+    disastro_naturale:     { mean: 0.10, std:0.22, capImpact:-0.20, positive: null  },
+    spike_fuel:            { mean:-0.16, std:0.08, capImpact:-0.05, positive: false },
+    crisi_valutaria:       { mean:-0.09, std:0.12, capImpact: 0.05, positive: null  },
+    surge_domanda:         { mean: 0.22, std:0.10, capImpact: 0.18, positive: true  },
+    disruzione_supply:     { mean: 0.16, std:0.12, capImpact:-0.08, positive: true  },
+    pandemia:              { mean: 0.28, std:0.22, capImpact:-0.22, positive: true  },
+    e_commerce_peak:       { mean: 0.30, std:0.08, capImpact: 0.20, positive: true  }
+  };
+
+  const intensityMult = { low: 0.5, medium: 1.0, high: 1.6, extreme: 2.4 };
+
+  // ── BOX-MULLER GAUSSIAN ──
+  function randGaussian(mean, std) {
+    let u=0, v=0;
+    while(u===0) u=Math.random();
+    while(v===0) v=Math.random();
+    return mean + std * Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v);
+  }
+
+  function fmt(val, dec=2) { return val.toFixed(dec); }
+  function fmtEur(val) {
+    if(val >= 1e6) return '€' + (val/1e6).toFixed(2) + 'M';
+    if(val >= 1e3) return '€' + (val/1e3).toFixed(1) + 'K';
+    return '€' + val.toFixed(0);
+  }
+  function fmtDelta(val) {
+    const sign = val >= 0 ? '+' : '';
+    return sign + fmt(val*100, 1) + '%';
+  }
+
+  function runMonteCarlo() {
+    // Validate
+    const origin = document.getElementById('origin').value.trim().toUpperCase();
+    const dest = document.getElementById('dest').value.trim().toUpperCase();
+    const aircraft = document.getElementById('aircraftType').value;
+    const maxCap = parseFloat(document.getElementById('maxCapacity').value);
+    const lf = parseFloat(document.getElementById('loadFactor').value) / 100;
+    const freq = parseFloat(document.getElementById('frequency').value);
+    const rate = parseFloat(document.getElementById('currentRate').value);
+    const opCost = parseFloat(document.getElementById('opCost').value);
+    const trigger = document.getElementById('triggerType').value;
+    const intensity = document.getElementById('triggerIntensity').value;
+    const horizon = parseFloat(document.getElementById('horizon').value);
+
+    if (!origin||!dest||!aircraft||isNaN(maxCap)||isNaN(lf)||isNaN(freq)||isNaN(rate)||isNaN(opCost)||!trigger) {
+      alert('Completa tutti i campi prima di avviare la simulazione.');
+      return;
+    }
+
+    const btn = document.querySelector('.run-btn');
+    btn.classList.add('loading');
+    document.getElementById('headerStatus').textContent = 'Simulazione in corso...';
+
+    setTimeout(() => {
+      const cfg = triggerConfig[trigger];
+      const mult = intensityMult[intensity];
+      const scaledMean = cfg.mean * mult;
+      const scaledStd  = cfg.std  * mult;
+      const scaledCap  = cfg.capImpact * mult;
+
+      // Horizon decay: longer horizons -> more uncertainty, slightly regress to 0
+      const horizonDecay = 1 - Math.min((horizon - 1) / 30, 0.4);
+      const adjMean = scaledMean * horizonDecay;
+      const adjStd  = scaledStd * (1 + (horizon - 1) / 26 * 0.3);
+
+      // Run 10,000 simulations
+      const N = 10000;
+      const rates = new Float64Array(N);
+      const lfs   = new Float64Array(N);
+
+      for (let i = 0; i < N; i++) {
+        const rateShock = randGaussian(adjMean, adjStd);
+        const capShock  = randGaussian(scaledCap, Math.abs(scaledCap)*0.4 + 0.03);
+        rates[i] = rate * (1 + rateShock);
+        lfs[i]   = Math.min(Math.max(lf * (1 + capShock), 0.05), 1.0);
+      }
+
+      rates.sort();
+      lfs.sort();
+
+      const p10 = Math.floor(N * 0.10);
+      const p25 = Math.floor(N * 0.25);
+      const p50 = Math.floor(N * 0.50);
+      const p75 = Math.floor(N * 0.75);
+      const p90 = Math.floor(N * 0.90);
+
+      const medianRate = rates[p50];
+      const sc1Rate = rates[p10];
+      const sc2Rate = rates[p50];
+      const sc3Rate = rates[p90];
+
+      const sc1Lf = lfs[p10];
+      const sc2Lf = lfs[p50];
+      const sc3Lf = lfs[p90];
+
+      // Count positives/negatives
+      let posCount = 0;
+      for (let i = 0; i < N; i++) if(rates[i] > rate) posCount++;
+      const probPos = posCount / N;
+      const probNeg = 1 - probPos;
+
+      // Scenario probabilities (approx)
+      const sc1Prob = 0.15;
+      const sc2Prob = 0.55;
+      const sc3Prob = 0.30;
+
+      // Weekly revenue per scenario
+      function weeklyRev(r, lf) {
+        return r * lf * maxCap * 1000 * freq; // rate €/kg * lf * tons * 1000kg/ton * freq
+      }
+
+      const sc1Rev = weeklyRev(sc1Rate, sc1Lf);
+      const sc2Rev = weeklyRev(sc2Rate, sc2Lf);
+      const sc3Rev = weeklyRev(sc3Rate, sc3Lf);
+      const baseRev = weeklyRev(rate, lf);
+
+      // Margins
+      function margin(r) { return r > 0 ? ((r - opCost) / r * 100) : 0; }
+
+      // Confidence score: based on std spread
+      const spread = (sc3Rate - sc1Rate) / rate;
+      const confidence = Math.max(20, Math.min(95, Math.round(100 - spread * 150)));
+
+      // ── Update UI ──
+      document.getElementById('probPositive').textContent  = fmt(probPos*100,1)+'%';
+      document.getElementById('probNegative').textContent  = fmt(probNeg*100,1)+'%';
+      document.getElementById('rateMedian').textContent    = '€'+fmt(medianRate,3)+'/kg';
+      const medDelta = (medianRate - rate)/rate;
+      document.getElementById('rateMedianDelta').textContent = fmtDelta(medDelta)+' vs rata base';
+      document.getElementById('rateMedian').className = 'stat-value ' +
+        (medDelta > 0.01 ? 'positive' : medDelta < -0.01 ? 'negative' : 'neutral');
+
+      // Scenarios
+      function setScenario(prefix, r, delta, lf, rev, marg, prob, barId) {
+        document.getElementById(prefix+'-rate').textContent   = '€'+fmt(r,3)+'/kg';
+        document.getElementById(prefix+'-delta').textContent  = fmtDelta(delta);
+        document.getElementById(prefix+'-lf').textContent     = fmt(lf*100,1)+'%';
+        document.getElementById(prefix+'-rev').textContent    = fmtEur(rev)+'/sett';
+        document.getElementById(prefix+'-margin').textContent = fmt(marg,1)+'%';
+        document.getElementById(prefix+'-prob').textContent   = fmt(prob*100,0)+'%';
+        setTimeout(() => {
+          document.getElementById(barId).style.width = (prob*100)+'%';
+        }, 100);
+      }
+
+      setScenario('sc1', sc1Rate, (sc1Rate-rate)/rate, sc1Lf, sc1Rev, margin(sc1Rate), sc1Prob, 'sc1-bar');
+      setScenario('sc2', sc2Rate, (sc2Rate-rate)/rate, sc2Lf, sc2Rev, margin(sc2Rate), sc2Prob, 'sc2-bar');
+      setScenario('sc3', sc3Rate, (sc3Rate-rate)/rate, sc3Lf, sc3Rev, margin(sc3Rate), sc3Prob, 'sc3-bar');
+
+      // Color fixes
+      const sc1d = (sc1Rate-rate)/rate;
+      const sc2d = (sc2Rate-rate)/rate;
+      const sc3d = (sc3Rate-rate)/rate;
+      document.getElementById('sc1-delta').className = 'metric-value ' + (sc1d>=0?'up':'down');
+      document.getElementById('sc2-delta').className = 'metric-value ' + (sc2d>=0.01?'up':sc2d<=-0.01?'down':'flat');
+      document.getElementById('sc3-delta').className = 'metric-value ' + (sc3d>=0?'up':'down');
+
+      // Scenario labels
+      const triggerNames = {
+        sciopero_handlers:'Interruzione Handling', sciopero_piloti:'Sospensione Operazioni',
+        chiusura_spazio_aereo:'Deviazione Rotta', restrizioni_slot:'Compressione Capacità',
+        conflitto_armato:'Sospensione Rotta', embargo_commerciale:'Blocco Commerciale',
+        dazi_doganali:'Pressione Tariffaria', sanzioni_internazionali:'Isolamento Mercato',
+        evento_politico:'Scenario Instabile', meteo_avverso:'Disruzione Meteo',
+        uragano_ciclone:'Evacuazione Operativa', disastro_naturale:'Surge Post-Emergenza',
+        spike_fuel:'Compressione Margini', crisi_valutaria:'Erosione Pricing',
+        surge_domanda:'Accelerazione Domanda', disruzione_supply:'Surge Cargo',
+        pandemia:'Boom Cargo Farmaceutico', e_commerce_peak:'Peak Season'
+      };
+      const tName = triggerNames[trigger] || 'Evento';
+      document.getElementById('sc1-label').textContent = 'Worst Case — '+tName;
+      document.getElementById('sc2-label').textContent = 'Most Likely — '+tName;
+      document.getElementById('sc3-label').textContent = 'Best Case — '+tName;
+
+      // Distribution bars
+      const bands = [
+        { label: '< -20%',  color:'#FF3B30', from:-999, to:-0.20 },
+        { label: '-20% / -5%', color:'#FF9500', from:-0.20, to:-0.05 },
+        { label: '±5%',     color:'#AEAEB2', from:-0.05, to: 0.05 },
+        { label: '+5% / +20%', color:'#34C759', from: 0.05, to: 0.20 },
+        { label: '> +20%',  color:'#0071E3', from: 0.20, to: 999 }
+      ];
+      const distHtml = bands.map(b => {
+        let cnt = 0;
+        for(let i=0;i<N;i++) {
+          const d = (rates[i]-rate)/rate;
+          if(d >= b.from && d < b.to) cnt++;
+        }
+        const pct = (cnt/N*100).toFixed(1);
+        return `<div class="outcome-item">
+          <span class="outcome-label">${b.label}</span>
+          <div class="outcome-track"><div class="outcome-fill" style="width:0%;background:${b.color}" data-pct="${pct}"></div></div>
+          <span class="outcome-pct">${pct}%</span>
+        </div>`;
+      }).join('');
+      document.getElementById('distBars').innerHTML = distHtml;
+      setTimeout(() => {
+        document.querySelectorAll('.outcome-fill').forEach(el => {
+          el.style.width = el.dataset.pct + '%';
+        });
+      }, 200);
+
+      // Confidence ring
+      const circ = 251.2;
+      const offset = circ - (circ * confidence / 100);
+      document.getElementById('ringVal').textContent = confidence + '%';
+      document.getElementById('ringFill').style.strokeDashoffset = offset;
+      document.getElementById('ringFill').style.stroke = confidence >= 70 ? '#34C759' : confidence >= 45 ? '#FF9500' : '#FF3B30';
+      document.getElementById('confDesc').textContent = confidence >= 70 ? 'Alta affidabilità — scenario ben delimitato' :
+        confidence >= 45 ? 'Affidabilità media — dispersione significativa' :
+        'Bassa affidabilità — incertezza elevata';
+
+      // ── RECOMMENDATION ──
+      const recText = document.getElementById('recText');
+      const recAction = document.getElementById('recAction');
+      const recIcon = document.getElementById('recIcon');
+
+      let rec = '', act = '', icon = '📊';
+      const netMean = adjMean;
+      const marg2 = margin(sc2Rate);
+
+      if (netMean > 0.12) {
+        icon = '🚀';
+        rec = `L'evento trigger genera un forte surplus di domanda sulla rotta ${origin}→${dest}. Con ${fmt(probPos*100,0)}% di probabilità di impatto positivo, si raccomanda di alzare la rata fino a €${fmt(sc3Rate*0.85+sc2Rate*0.15,3)}/kg e massimizzare la capacità. Considerare capacity block agreements con spedizionieri strategici.`;
+        act = `<strong>Azione immediata:</strong> Incrementa la rata del +${fmt(netMean*100,0)}% — approfitta del surge`;
+      } else if (netMean > 0.03) {
+        icon = '📈';
+        rec = `Scenario leggermente favorevole sulla rotta ${origin}→${dest}. Il ${fmt(probPos*100,0)}% delle simulazioni mostra un miglioramento. Si raccomanda di incrementare la rata con cautela (+${fmt(netMean*60,1)}%) e monitorare settimanalmente il load factor per eventuali revisioni.`;
+        act = `<strong>Azione suggerita:</strong> Aumento moderato della rata — mantieni monitoraggio daily`;
+      } else if (netMean >= -0.03) {
+        icon = '⚖️';
+        rec = `L'evento trigger presenta impatto ambivalente sulla rotta ${origin}→${dest} con alta dispersione. Il margine operativo nello scenario base è del ${fmt(marg2,1)}%. Si raccomanda stabilità del pricing e focalizzazione sul load factor ottimale (target: ${fmt(sc2Lf*100,1)}%).`;
+        act = `<strong>Azione suggerita:</strong> Mantieni pricing — ottimizza mix cargo e load factor`;
+      } else if (netMean > -0.12) {
+        icon = '⚠️';
+        rec = `Pressione negativa moderata stimata sulla rotta ${origin}→${dest}. Con ${fmt(probNeg*100,0)}% di probabilità di calo, si raccomanda di attivare revenue protection: hedge anticipato su capacità, riduzione dell'esposizione su spot market e focus su contratti a lungo termine.`;
+        act = `<strong>Azione difensiva:</strong> Consolida contratti LT — riduci esposizione spot`;
+      } else {
+        icon = '🛑';
+        rec = `Scenario di forte deterioramento previsto per la rotta ${origin}→${dest}. La probabilità di impatto negativo è ${fmt(probNeg*100,0)}%. Si raccomanda di sospendere nuove quotazioni, rivalutare la sospensione temporanea della rotta o la ricollocazione della capacità su mercati alternativi.`;
+        act = `<strong>Azione urgente:</strong> Congela nuove quotazioni — valuta riallocazione flotta`;
+      }
+
+      recText.textContent = rec;
+      recAction.innerHTML = act;
+      recIcon.textContent = icon;
+
+      // Show results
+      document.getElementById('results').style.display = 'block';
+      btn.classList.remove('loading');
+      document.getElementById('headerStatus').textContent = `${origin} → ${dest} · Analisi completata`;
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    }, 900);
+  }
+</script>
+
+</body>
+</html>
